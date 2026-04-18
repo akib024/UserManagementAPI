@@ -1,0 +1,288 @@
+{
+  "info": {
+    "_postman_id": "user-mgmt-api-collection",
+    "name": "User Management API - CRUD Tests",
+    "description": "Comprehensive test suite for User Management REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET - All Users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "description": "Retrieve all users from the system\nExpected: 200 OK + array of users"
+      }
+    },
+    {
+      "name": "2. GET - User by ID (Existing)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "1"
+          ]
+        },
+        "description": "Retrieve a specific user by ID\nExpected: 200 OK + single user object"
+      }
+    },
+    {
+      "name": "3. GET - User by ID (Non-existent)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/users/999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "999"
+          ]
+        },
+        "description": "Attempt to retrieve a non-existent user\nExpected: 404 Not Found"
+      }
+    },
+    {
+      "name": "4. POST - Create User (Valid)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Emily\",\n  \"lastName\": \"Davis\",\n  \"email\": \"emily.davis@techhive.com\",\n  \"department\": \"Marketing\",\n  \"role\": \"Viewer\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "description": "Create a new user with valid data\nExpected: 201 Created + new user object + Location header"
+      }
+    },
+    {
+      "name": "5. POST - Create User (Missing Email)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Robert\",\n  \"lastName\": \"Wilson\",\n  \"department\": \"Finance\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "description": "Attempt to create user with missing required Email field\nExpected: 400 Bad Request + validation error"
+      }
+    },
+    {
+      "name": "6. POST - Create User (Invalid Email)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Jennifer\",\n  \"lastName\": \"Taylor\",\n  \"email\": \"invalid-email\",\n  \"department\": \"HR\",\n  \"role\": \"Admin\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "description": "Attempt to create user with invalid email format\nExpected: 400 Bad Request + validation error"
+      }
+    },
+    {
+      "name": "7. POST - Create User (FirstName Too Long)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"ThisIsAVeryLongFirstNameThatExceedsOneHundredCharactersLimitAndShouldFailValidationBecauseItIsTooLongForTheStringLengthConstraint\",\n  \"lastName\": \"Brown\",\n  \"email\": \"long.name@techhive.com\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        },
+        "description": "Attempt to create user with FirstName exceeding 100 characters\nExpected: 400 Bad Request + validation error"
+      }
+    },
+    {
+      "name": "8. PUT - Update User (Existing)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Updated\",\n  \"email\": \"john.updated@techhive.com\",\n  \"department\": \"IT\",\n  \"role\": \"Manager\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "1"
+          ]
+        },
+        "description": "Update an existing user\nExpected: 200 OK + updated user object"
+      }
+    },
+    {
+      "name": "9. PUT - Update User (Non-existent)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Non\",\n  \"lastName\": \"Existent\",\n  \"email\": \"nonexistent@techhive.com\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/users/999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "999"
+          ]
+        },
+        "description": "Attempt to update a non-existent user\nExpected: 404 Not Found"
+      }
+    },
+    {
+      "name": "10. DELETE - User (Existing)",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{base_url}}/api/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "1"
+          ]
+        },
+        "description": "Delete an existing user\nExpected: 204 No Content"
+      }
+    },
+    {
+      "name": "11. DELETE - User (Non-existent)",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{base_url}}/api/users/999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "999"
+          ]
+        },
+        "description": "Attempt to delete a non-existent user\nExpected: 404 Not Found"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5186",
+      "type": "string"
+    }
+  ]
+}

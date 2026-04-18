@@ -1,0 +1,230 @@
+@UserManagementAPI_HostAddress = http://localhost:5186
+
+### 1. GET - Get all users
+### Expected: 200 OK + array of users
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+
+###
+
+### 2. GET - Get user by ID (existing user)
+### Expected: 200 OK + single user object
+GET {{UserManagementAPI_HostAddress}}/api/users/1
+Accept: application/json
+
+###
+
+### 3. GET - Get user by ID (non-existent user)
+### Expected: 404 Not Found
+GET {{UserManagementAPI_HostAddress}}/api/users/999
+Accept: application/json
+
+###
+
+### 4. POST - Create user with valid data
+### Expected: 201 Created + new user object + Location header
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Emily",
+  "lastName": "Davis",
+  "email": "emily.davis@techhive.com",
+  "department": "Marketing",
+  "role": "Viewer"
+}
+
+###
+
+### 5. POST - Create user with missing Email (validation error)
+### Expected: 400 Bad Request + validation error details
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Robert",
+  "lastName": "Wilson",
+  "department": "Finance"
+}
+
+###
+
+### 6. POST - Create user with invalid Email format
+### Expected: 400 Bad Request + validation error details
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Jennifer",
+  "lastName": "Taylor",
+  "email": "invalid-email",
+  "department": "HR",
+  "role": "Admin"
+}
+
+###
+
+### 7. POST - Create user with FirstName exceeding 100 characters
+### Expected: 400 Bad Request + validation error details
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "ThisIsAVeryLongFirstNameThatExceedsOneHundredCharactersLimitAndShouldFailValidationBecauseItIsTooLongForTheStringLengthConstraint",
+  "lastName": "Brown",
+  "email": "long.name@techhive.com"
+}
+
+###
+
+### 8. PUT - Update existing user
+### Expected: 200 OK + updated user object
+PUT {{UserManagementAPI_HostAddress}}/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Updated",
+  "email": "john.updated@techhive.com",
+  "department": "IT",
+  "role": "Manager"
+}
+
+###
+
+### 9. PUT - Update non-existent user
+### Expected: 404 Not Found
+PUT {{UserManagementAPI_HostAddress}}/api/users/999
+Content-Type: application/json
+
+{
+  "firstName": "Non",
+  "lastName": "Existent",
+  "email": "nonexistent@techhive.com"
+}
+
+###
+
+### 10. DELETE - Delete existing user
+### Expected: 204 No Content
+DELETE {{UserManagementAPI_HostAddress}}/api/users/1
+
+###
+
+### 11. DELETE - Delete non-existent user
+### Expected: 404 Not Found
+DELETE {{UserManagementAPI_HostAddress}}/api/users/999
+
+###
+
+### EDGE CASE TEST MATRIX
+
+### 1. POST - Empty FirstName (validation error)
+### Expected: 400 Bad Request + validation error
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "Smith",
+  "email": "test1@techhive.com"
+}
+
+###
+
+### 2. POST - Invalid Email Format (validation error)
+### Expected: 400 Bad Request + validation error
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "not-an-email"
+}
+
+###
+
+### 3. POST - Duplicate Email (conflict)
+### Expected: 409 Conflict + error message
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Duplicate",
+  "lastName": "Email",
+  "email": "john.smith@techhive.com"
+}
+
+###
+
+### 4. GET - Non-existent User ID
+### Expected: 404 Not Found
+GET {{UserManagementAPI_HostAddress}}/api/users/999
+Accept: application/json
+
+###
+
+### 5. PUT - Non-existent User ID
+### Expected: 404 Not Found
+PUT {{UserManagementAPI_HostAddress}}/api/users/999
+Content-Type: application/json
+
+{
+  "firstName": "Ghost",
+  "lastName": "User",
+  "email": "ghost@techhive.com"
+}
+
+###
+
+### 6. PUT - Duplicate Email (Update user 1 with user 2's email)
+### Expected: 409 Conflict + error message
+### Note: Requires user 2 to exist (Sarah Johnson with sarah.johnson@techhive.com)
+PUT {{UserManagementAPI_HostAddress}}/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "sarah.johnson@techhive.com",
+  "department": "IT",
+  "role": "Admin"
+}
+
+###
+
+### 7. DELETE - Non-existent User ID
+### Expected: 404 Not Found
+DELETE {{UserManagementAPI_HostAddress}}/api/users/999
+
+###
+
+### 8. GET - Invalid Page (page=0)
+### Expected: 400 Bad Request + validation error
+GET {{UserManagementAPI_HostAddress}}/api/users?page=0&pageSize=20
+Accept: application/json
+
+###
+
+### 9. GET - PageSize Exceeds Maximum (pageSize=500)
+### Expected: 400 Bad Request + validation error
+GET {{UserManagementAPI_HostAddress}}/api/users?page=1&pageSize=500
+Accept: application/json
+
+###
+
+### 10. POST - Valid Full Body (success case)
+### Expected: 201 Created + new user + Location header
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Cooper",
+  "email": "alice.cooper@techhive.com",
+  "department": "Security",
+  "role": "Analyst"
+}
+
+###

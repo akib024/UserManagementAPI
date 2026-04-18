@@ -1,0 +1,133 @@
+### Middleware Test Matrix - Part 6
+### Comprehensive test scenarios for token authentication, logging, and exception handling
+
+@baseUrl = http://localhost:5186
+@validToken = techHive-secure-token-2026
+
+### =============================================================================
+### SCENARIO 1: Valid Token — Should Return 200 + Response Body
+### Expected: 200 OK with user list
+### Middleware: [AUTH] Token validated → [REQUEST] logged → [RESPONSE] logged
+### =============================================================================
+
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{validToken}}
+
+
+### =============================================================================
+### SCENARIO 2: Missing Header — Should Return 401 Unauthorized
+### Expected: 401 with message "Authorization token is missing."
+### Middleware: [AUTH] Missing header detected → early return (no downstream processing)
+### =============================================================================
+
+GET {{baseUrl}}/api/users
+
+
+### =============================================================================
+### SCENARIO 3: Wrong Token — Should Return 401 Unauthorized
+### Expected: 401 with message "Invalid or expired token."
+### Middleware: [AUTH] Token mismatch detected → early return
+### =============================================================================
+
+GET {{baseUrl}}/api/users
+Authorization: Bearer wrong-token-value
+
+
+### =============================================================================
+### SCENARIO 4: Malformed Header — Should Return 401 Unauthorized
+### Expected: 401 with message "Authorization token is missing."
+### Middleware: [AUTH] "Bearer" prefix missing → early return
+### =============================================================================
+
+GET {{baseUrl}}/api/users
+Authorization: token abc123
+
+
+### =============================================================================
+### SCENARIO 5: Unhandled Exception in Controller — Should Return 500 + TraceId
+### Expected: 500 with { "error": "An unexpected error occurred...", "traceId": "..." }
+### Middleware: [EXCEPTION] Caught and logged → safe JSON response
+### Note: To trigger, modify controller to throw exception manually (see documentation)
+### =============================================================================
+
+GET {{baseUrl}}/api/users/999999
+Authorization: Bearer {{validToken}}
+
+
+### =============================================================================
+### SCENARIO 6: Valid GET Request — Should Log Method, Path, Status, Duration
+### Expected: 200 OK + [REQUEST] and [RESPONSE] log entries with timing
+### Middleware: [REQUEST] logged → auth passes → [RESPONSE] logged with duration
+### Check: Application console should show: [REQUEST] GET /api/users — {timestamp}
+###                                          [RESPONSE] GET /api/users — Status: 200 — Duration: Xms
+### =============================================================================
+
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{validToken}}
+
+
+### =============================================================================
+### SCENARIO 7: Valid POST Request — Should Log Request, Return 201, Log Response
+### Expected: 201 Created + [REQUEST] and [RESPONSE] logs with timing
+### Middleware: [REQUEST] logged → auth passes → [RESPONSE] logged with 201 status
+### Check: Application console should show POST logs with duration measurement
+### =============================================================================
+
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{validToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Williams",
+  "email": "alice.williams@example.com",
+  "department": "Engineering",
+  "role": "Senior Developer"
+}
+
+
+### =============================================================================
+### SCENARIO 8: Invalid Route (404) — Should Log Request and Return 404
+### Expected: 404 Not Found + [REQUEST] and [RESPONSE] logs with 404 status
+### Middleware: [REQUEST] logged → auth passes → route not found → [RESPONSE] logged with 404
+### Check: Application console should show: [RESPONSE] GET /api/nonexistent — Status: 404
+### =============================================================================
+
+GET {{baseUrl}}/api/nonexistent
+Authorization: Bearer {{validToken}}
+
+
+### =============================================================================
+### ADDITIONAL TEST: Missing Email (Validation Error) — Should Return 400
+### Expected: 400 Bad Request with validation errors
+### Middleware: [AUTH] passes → controller receives request → model validation fails
+### =============================================================================
+
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{validToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Bob",
+  "lastName": "Johnson",
+  "department": "Sales"
+}
+
+
+### =============================================================================
+### ADDITIONAL TEST: Duplicate Email — Should Return 409 Conflict
+### Expected: 409 Conflict with "A user with this email already exists."
+### Middleware: [AUTH] passes → controller processes → service detects duplicate
+### =============================================================================
+
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{validToken}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@example.com",
+  "department": "Engineering",
+  "role": "Developer"
+}
